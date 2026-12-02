@@ -680,3 +680,8 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
 - **Fase 1:** siguen sin pruebas funcionales verificadas el máximo inicial de 12 equipos por club, permisos equivalentes de dos directores, auditoría de valores anterior/nuevo, avisos agrupados y vinculación del Prebenjamín sin alterar registros. Las tablas de clubes/equipos existen, pero su presencia no prueba estos flujos. Sin cobros ni suscripciones nuevos. IA, identidad/historial entre categorías y deshacer cambios permanecen en fases posteriores.
 
 **Prioridades:** P1 auditar autorización de RPC privilegiadas y aislamiento entre clubes; P1 preparar pruebas con datos ficticios para los cinco requisitos de Fase 1; P1 revisar contenido de la migración de privilegios y respaldos/rollback antes de cualquier cambio futuro; P2 comprobar el despliegue y obtener métricas de Vercel autorizadas. **Estado de incidencias:** TRUNCATE resuelto en instantánea; RPC/RLS, Fase 1 y validación web abiertos. **Trabajo realizado:** solo consultas y anotación documental, sin código funcional, DDL, permisos, políticas ni datos modificados.
+
+
+## Comprobación del 2 de diciembre de 2026
+
+La portada oficial respondió HTTP 200 con el título de Banquillo. Vercel identifica el despliegue de producción como READY. Supabase informó de producción y staging en estado ACTIVE_HEALTHY. La función de creación de equipo de club contiene la comprobación de 12 equipos en ambos entornos. Siguen pendientes los ensayos funcionales de los límites, la concurrencia, los permisos, los avisos y la vinculación del Prebenjamín. Revisión de solo lectura y sin migraciones. El detalle de la revisión administrativa se conserva en el paquete privado.
