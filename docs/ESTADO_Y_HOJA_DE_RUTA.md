@@ -680,3 +680,41 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
 - **Fase 1:** siguen sin pruebas funcionales verificadas el máximo inicial de 12 equipos por club, permisos equivalentes de dos directores, auditoría de valores anterior/nuevo, avisos agrupados y vinculación del Prebenjamín sin alterar registros. Las tablas de clubes/equipos existen, pero su presencia no prueba estos flujos. Sin cobros ni suscripciones nuevos. IA, identidad/historial entre categorías y deshacer cambios permanecen en fases posteriores.
 
 **Prioridades:** P1 auditar autorización de RPC privilegiadas y aislamiento entre clubes; P1 preparar pruebas con datos ficticios para los cinco requisitos de Fase 1; P1 revisar contenido de la migración de privilegios y respaldos/rollback antes de cualquier cambio futuro; P2 comprobar el despliegue y obtener métricas de Vercel autorizadas. **Estado de incidencias:** TRUNCATE resuelto en instantánea; RPC/RLS, Fase 1 y validación web abiertos. **Trabajo realizado:** solo consultas y anotación documental, sin código funcional, DDL, permisos, políticas ni datos modificados.
+
+
+## 15. Revisión de continuidad — 10 de diciembre de 2026 (solo lectura)
+
+### 15.1 GitHub y documentación
+- Se leyó este documento antes de la revisión. El documento todavía recoge como URL de publicación la antigua GitHub Pages; la URL oficial confirmada por el usuario es https://banquilloentrenador.vercel.app/. Se deja constancia de la discrepancia; no se ha cambiado el texto histórico de secciones anteriores para no borrar el contexto de despliegues pasados.
+- Los ocho commits más recientes devueltos por la búsqueda de commits en el repositorio incluyen como más reciente `f9c48b44869261a425bdf8a4effc12f8120bb0c1`, cuyo mensaje añade el README y guía de inicio local. Los siguientes resultados son actualizaciones documentales de noviembre. No se detectó en esta consulta un commit posterior a ese README. El diff del README solo documenta funciones y arranque local; no es evidencia de una nueva entrega funcional.
+- Se ha contrastado la rama `main` y la hoja de ruta. No se ha inspeccionado todo el diff histórico de los ocho commits ni se ha probado el frontend en navegador.
+- La URL oficial se intentó abrir desde la herramienta de navegación y devolvió un error interno/no accesible. Estado: **no verificado**, no se declara caída.
+
+### 15.2 Supabase — estado vivo de solo lectura
+- Proyecto consultado: `dsewztxveqgwhyuyyyoq`. El listado devuelve **19 tablas públicas y las 19 tienen RLS habilitado**.
+- Se registran **29 migraciones remotas**; la más reciente del listado es `20261122114719_privilegios_cliente_candidata`. No se aplicaron migraciones en esta revisión.
+- El catálogo devuelve **25 políticas RLS** y el Security Advisor mantiene **6 tablas con RLS sin políticas**: `banquillo_club_codes`, `banquillo_management_charges`, `banquillo_management_wallet`, `banquillo_team_codes`, `join_attempts` y `seasons_meta`. La ausencia de políticas no equivale por sí sola a exposición: se debe contrastar con ACL y rutas RPC.
+- El Security Advisor devuelve **43 funciones SECURITY DEFINER ejecutables por authenticated**, **0 avisos de funciones SECURITY DEFINER ejecutables por anon** y el aviso WARN de protección de contraseñas filtradas desactivada. No se revocaron permisos ni se alteró Auth.
+- Consulta directa de privilegios: no se encontraron tablas públicas con privilegio TRUNCATE para los roles `anon` o `authenticated` en el momento de esta revisión. Es una comprobación de catálogo; no prueba ausencia de otros riesgos de autorización.
+- Performance Advisor: **8 claves foráneas sin índice de cobertura**, `join_attempts` sin clave primaria y un índice no usado observado en `seasons_meta`. Health Advisor: sin avisos en la respuesta consultada. Son avisos INFO de rendimiento, no fallos funcionales demostrados.
+- Las tablas de Fase 1 existen: clubes, directores, equipos, códigos, personal técnico, temporadas de club, configuración, mensajes, eventos de dirección, miembros de equipo y planificador. Los recuentos devueltos por el listado son agregados y no se consultaron nombres ni datos de menores.
+
+### 15.3 Validación funcional de Fase 1
+- **Límite de 12 equipos:** la definición viva de `banquillo_create_club_team` valida permisos de propietario/director, adquiere un bloqueo transaccional por club y rechaza el alta al alcanzar 12 equipos activos. El trigger `banquillo_team_guard` vuelve a comprobar el límite al insertar/reactivar un equipo y utiliza bloqueo transaccional. Esto confirma la defensa en código SQL, pero no sustituye una prueba concurrente de extremo a extremo.
+- **Auditoría anterior/nuevo:** `banquillo_director_events` contiene únicamente `id, club_id, team_id, message_id, kind, title, created_at`; no contiene columnas explícitas de campo, valor anterior y valor nuevo, ni actor identificable en esa tabla. El requisito de auditoría completa no está acreditado.
+- **Mensajería/notificaciones:** existen `banquillo_team_messages` y RPC de envío/marcado como leído. La función de envío crea mensajes individuales para miembros con rol editor de la temporada y evita duplicar determinados avisos de acta no resueltos. No se ha demostrado un centro de notificaciones agrupadas con contador/estado de lectura por usuario y agrupación requerida. No darlo por completado.
+- **Cobros fuera de alcance:** la definición viva de `banquillo_create_club` todavía llama a `banquillo_charge_management('club', ..., 10)`. Es incompatible con el alcance acordado de Fase 1 sin cobros ni suscripciones. No se ejecutó la función ni se alteraron saldos. Debe prepararse una corrección y pruebas aisladas, pero no aplicarse en producción sin autorización explícita y backup/rollback.
+- **Vinculación del Prebenjamín:** no se inspeccionaron filas ni identificadores de menores. La existencia de columnas y migraciones de vinculación no demuestra que el equipo concreto esté vinculado correctamente. Sigue pendiente una verificación controlada sin mostrar ni modificar datos personales.
+- No se ejecutaron pruebas de navegador, cuentas ficticias, concurrencia, restauración ni flujos completos. Las definiciones SQL fueron leídas, no ejecutadas.
+
+### 15.4 Analista Banquillo
+- Vercel devuelve el despliegue de producción `HdZaBxuLhe5MdPHjvXux2Tw2Vgp9` en estado **READY**, creado el 22-11-2026. Esto no demuestra disponibilidad funcional actual ni que las rutas autenticadas funcionen.
+- Disponibilidad HTTP de la URL oficial: **no verificada**.
+- Visitas, usuarios activos, errores de runtime y métricas de rendimiento: **no disponibles en esta revisión**.
+- Comparación con el último estado documentado: el documento no recogía estas consultas del 10-12; no hay una serie diaria verificable de tráfico o rendimiento. Los indicadores del esquema y avisos se actualizan aquí con el resultado vivo, sin inferir tendencias no medidas.
+
+### 15.5 Resultado, límites y próximos pasos
+- Trabajo efectuado: lectura previa del documento, consulta de commits, lectura del diff del README, inventario de tablas/migraciones, consultas SQL de catálogo y definiciones de funciones relevantes, Security/Performance/Health Advisors y consulta del último despliegue.
+- Sin cambios de código funcional, datos, migraciones, permisos, políticas o configuración de producción. Esta entrada es la única modificación prevista en este bloque.
+- Prioridades: (P0) preparar eliminación de cargos de alta para cumplir el alcance sin cobros, con pruebas aisladas y aprobación antes de producción; (P1) diseñar auditoría con actor/campo/antes/después; (P1) completar notificaciones agrupadas; (P1) probar el límite de 12 bajo concurrencia y el aislamiento entre clubes; (P1) verificar vinculación del equipo existente sin leer ni exponer datos personales; (P1) auditar las 43 funciones y resolver el aviso de Auth tras evaluar impacto; (P2) revisar índices INFO y completar prueba de restauración.
+- Se mantienen fuera de Fase 1 los cobros/suscripciones, avisos de IA, identidad e historial de jugadores entre categorías y deshacer cambios. La hoja de ruta posterior conserva estos tres últimos elementos.
