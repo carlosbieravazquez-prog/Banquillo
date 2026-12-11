@@ -718,3 +718,40 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
 - Sin cambios de código funcional, datos, migraciones, permisos, políticas o configuración de producción. Esta entrada es la única modificación prevista en este bloque.
 - Prioridades: (P0) preparar eliminación de cargos de alta para cumplir el alcance sin cobros, con pruebas aisladas y aprobación antes de producción; (P1) diseñar auditoría con actor/campo/antes/después; (P1) completar notificaciones agrupadas; (P1) probar el límite de 12 bajo concurrencia y el aislamiento entre clubes; (P1) verificar vinculación del equipo existente sin leer ni exponer datos personales; (P1) auditar las 43 funciones y resolver el aviso de Auth tras evaluar impacto; (P2) revisar índices INFO y completar prueba de restauración.
 - Se mantienen fuera de Fase 1 los cobros/suscripciones, avisos de IA, identidad e historial de jugadores entre categorías y deshacer cambios. La hoja de ruta posterior conserva estos tres últimos elementos.
+
+
+## 16. Revisión diaria — 11 de diciembre de 2026
+
+### 16.1 GitHub: sincronización reciente de interfaz en main
+- Se leyó la hoja de ruta antes de iniciar la revisión.
+- El último commit de `main` es `0a8231a1707e83552e15764b40fe21a98bc14980` (11-12-2026, mensaje: sincronización del repositorio con la versión publicada). Su padre es `4bf57a5d1b3e348259908fb587c80443afcd530b`.
+- El commit modifica/añade archivos de portada, interfaz, autenticación, vistas, instalación PWA, accesibilidad, demostraciones y herramientas de desarrollo. El diff consultado declara 3.151 cambios (+2.713/-438) y contiene, entre otros, `index.html`, `clubes.html`, `css/cinematic.css`, `css/banquillo-premium-v4.css`, `css/banquillo-accesibilidad-v42.css`, `css/sidebar-fija.css`, `js/cinematic.js`, `js/install-app.js`, `js/auth.js`, `js/views1.js`, `js/views3.js`, `manifest.webmanifest`, iconos, imágenes y `tools/sync-produccion.ps1`. También se incorpora un APK identificado como versión de prueba; su presencia en el repositorio no acredita que esté validado para distribución.
+- El README documenta cómo ejecutar la web estática con `python -m http.server 8000 --bind 127.0.0.1`, indica que se debe abrir `http://localhost:8000` y describe la portada cinematográfica carbón/verde lima. También documenta el sincronizador para comparar los archivos servidos en la URL oficial con la copia local.
+- Inspección parcial de código: la portada usa una capa cinematográfica con escena de estadio/túnel, CTA de acceso/registro y demostración táctica; se añaden panel de descarga/instalación, manifiesto PWA, estilos de accesibilidad y barra lateral fija en escritorio (a partir de 900 px). La vista móvil mantiene su navegación propia según el comentario del CSS. Las vistas de entrenador siguen en módulos JavaScript existentes. No se realizó una auditoría línea a línea de los 41 archivos enumerados por el diff ni una prueba visual de navegador.
+- El commit se presenta como sincronización de archivos que ya servía producción, no como despliegue nuevo. No se ha podido confirmar desde Vercel que el dominio público esté sirviendo exactamente este SHA.
+- Se revisó `tools/sync-produccion.ps1`: descarga HTML/CSS/JS y recursos referenciados del host configurado, excluye APK/ZIP/EXE/DMG/MSI/PDF y deja la revisión del resultado a `git diff`. No se ejecutó el script.
+- No se hicieron cambios de código en esta revisión.
+
+### 16.2 Supabase — comprobaciones actuales de solo lectura
+- Proyecto `dsewztxveqgwhyuyyyoq`: estado `ACTIVE_HEALTHY`; PostgreSQL 17.11.
+- Inventario: 19 tablas públicas, las 19 con RLS habilitado; 25 políticas; 30 migraciones registradas. La última sigue siendo `20261122114719_privilegios_cliente_candidata`. No hay migraciones nuevas asociadas al commit de hoy.
+- Consulta de catálogo: 43 funciones `SECURITY DEFINER` ejecutables por `authenticated`; 0 detectadas como ejecutables por `anon`; 6 tablas con RLS activo sin políticas. El Advisor también señala protección de contraseñas filtradas desactivada (WARNING), una tabla sin clave primaria, 8 claves foráneas sin índice de cobertura y un índice no usado (avisos INFO de rendimiento).
+- Se releyó la definición de `public.banquillo_create_club`: sigue llamando a `banquillo_charge_management('club', v_id::text, 10)`. El requisito de Fase 1 sin cobros continúa incumplido en esa ruta. No se ejecutó la función ni se alteraron saldos.
+- Columnas actuales de `banquillo_director_events`: `id, club_id, team_id, message_id, kind, title, created_at`. No aparecen campos explícitos de actor/campo/valor anterior/valor nuevo; la auditoría funcional sigue incompleta.
+- Solo se consultó catálogo/esquema y definiciones SQL. No se consultaron nombres, correos, plantillas, convocatorias ni datos personales de menores.
+
+### 16.3 Analista Banquillo
+- Repositorio: el último SHA de `main` es el commit de sincronización citado arriba.
+- Vercel: la búsqueda de proyectos vinculados a este repositorio en la conexión disponible no devolvió ningún proyecto; el contexto de Git disponible solo mostró otro proyecto no relacionado. Por tanto, no se pudo consultar el historial de despliegues, errores de runtime ni métricas de este proyecto.
+- URL oficial `https://banquilloentrenador.vercel.app/`: intento de apertura no accesible desde la herramienta. Estado **no verificado**; no se declara caída ni funcionamiento.
+- Tráfico, usuarios activos, uptime y rendimiento: no disponibles. No se estiman ni se inventan.
+- No se utiliza ni se considera oficial el dominio histórico `banquillo.vercel.app`.
+
+### 16.4 Comparación, incidencias y próximos pasos
+- Cambio confirmado frente a la revisión anterior: `main` avanzó desde el commit documental `4bf57a5...` al commit `0a8231a...`, incorporando la sincronización de interfaz, recursos, documentación local y herramienta de sincronización. No hay cambios confirmados de esquema Supabase.
+- Fase 1: sigue pendiente retirar el cargo heredado de creación de club (sin aplicarlo todavía), completar auditoría con actor/campo/anterior/nuevo, probar notificaciones agrupadas, verificar el límite de 12 equipos con concurrencia y confirmar la vinculación del equipo Prebenjamín sin exponer datos personales.
+- Seguridad: revisar individualmente las 43 funciones privilegiadas y las seis tablas RLS sin políticas; evaluar el aviso de protección de contraseñas filtradas. Los avisos del Advisor no demuestran por sí solos una vulnerabilidad explotable.
+- Interfaz: realizar pruebas manuales en escritorio y móvil sobre portada, acceso/registro, selector de club/equipo, dirección deportiva, barra lateral, panel de instalación y estados de accesibilidad. Comprobar contraste real y navegación por teclado; la lectura de CSS no sustituye pruebas.
+- Bloqueo de observabilidad: falta que la conexión de Vercel permita localizar el proyecto correcto o disponer de evidencias de despliegue/analítica. Hasta entonces, disponibilidad y métricas quedan como no verificadas/no disponibles.
+- Trabajo realizado hoy: lectura del documento, consulta de commits y diff, lectura selectiva de README/HTML/CSS/JS/sincronizador, inventario de Supabase, migraciones, Advisors y consultas SQL de catálogo. No se modificaron código, datos, migraciones, permisos, políticas ni configuración de producción.
+- Se mantienen fuera de Fase 1 los cobros/suscripciones, avisos de IA, identidad e historial transversal de jugadores y deshacer cambios. Los tres últimos continúan en la hoja de ruta posterior.
