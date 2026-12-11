@@ -1,0 +1,42 @@
+/* Asegurar que el fondo y el texto del estado seleccionado cambien juntos. */
+#landing .stat-tabs button.active,
+#app .tabs .tab.on,
+#app .seg button.on,
+#app .fchip.on,
+#app .chip.on,
+#app .gkb.on,
+#app .wsteps li.on,
+.phone-country-options button[aria-selected="true"],
+#mainNav .nav-item.active,
+.app-shell .segmented button.selected,
+.app-shell .bq-real-day.selected {
+  background: #d8f542 !important;
+  color: #152014 !important;
+  border-color: #536414;
+  box-shadow: inset 0 -3px #536414;
+  font-weight: 700;
+}
+#mainNav .nav-item.active :is(span, small),
+.app-shell .bq-real-day.selected :is(span, small, strong) {
+  color: inherit;
+}
+select option {
+  background: #172120;
+  color: #fff;
+}
+:where(button, a, select, summary, input):focus-visible {
+  outline: 3px solid #1268aa;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+#landing > .l-foot {
+  display: block;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  padding: 3px 0 env(safe-area-inset-bottom);
+  z-index: 3;
+}
+#landing .l-foot .l-in {
+  justify-content: center;
+}
