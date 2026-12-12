@@ -755,3 +755,53 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
 - Bloqueo de observabilidad: falta que la conexión de Vercel permita localizar el proyecto correcto o disponer de evidencias de despliegue/analítica. Hasta entonces, disponibilidad y métricas quedan como no verificadas/no disponibles.
 - Trabajo realizado hoy: lectura del documento, consulta de commits y diff, lectura selectiva de README/HTML/CSS/JS/sincronizador, inventario de Supabase, migraciones, Advisors y consultas SQL de catálogo. No se modificaron código, datos, migraciones, permisos, políticas ni configuración de producción.
 - Se mantienen fuera de Fase 1 los cobros/suscripciones, avisos de IA, identidad e historial transversal de jugadores y deshacer cambios. Los tres últimos continúan en la hoja de ruta posterior.
+
+
+## 17. Revisión diaria — 12 de diciembre de 2026
+
+### 17.1 GitHub y cambios desde la revisión anterior
+- Se consultó este documento antes de iniciar la auditoría.
+- HEAD documental observado en `main`: `9494ac2d910f210cfe1135ddf4330b0f52db0433`. El commit de código más reciente sigue siendo `0a8231a1707e83552e15764b40fe21a98bc14980`; no se identificaron commits de código posteriores. La actividad más reciente es documental.
+- No se modificó código ni se ejecutaron pruebas de frontend en esta revisión.
+
+### 17.2 Supabase — inventario de solo lectura
+- Proyecto `dsewztxveqgwhyuyyyoq`: `ACTIVE_HEALTHY`, PostgreSQL 17.11, región `eu-central-1`.
+- Se observan 19 tablas públicas y RLS habilitado en las 19. Inventario: `profiles`, `seasons_meta`, `season_members`, `docs`, `join_attempts`, `banquillo_clubs`, `banquillo_club_directors`, `banquillo_teams`, `banquillo_club_codes`, `banquillo_team_staff`, `banquillo_club_seasons`, `banquillo_team_codes`, `banquillo_club_settings`, `banquillo_management_wallet`, `banquillo_management_charges`, `banquillo_team_messages`, `banquillo_director_events`, `banquillo_team_members` y `banquillo_match_schedules`.
+- Recuentos agregados devueltos por el inventario: 1 club, 1 equipo, 1 temporada de club, 1 miembro de staff, 0 directores adicionales, 0 miembros en `banquillo_team_members`, 55 documentos en `docs`, 4 perfiles, 2 temporadas y 11 intentos de unión. No se consultaron nombres, correos ni contenido de documentos de menores.
+- Hay 30 migraciones registradas. La última es `20261122114719_privilegios_cliente_candidata`; no aparece una migración nueva en esta revisión.
+- El inventario confirma que la base de Fase 1 existe parcialmente y ya no debe describirse como inexistente.
+
+### 17.3 Verificación de requisitos de Fase 1
+- **Clubes/equipos:** las tablas y relaciones principales existen.
+- **Límite de 12 equipos:** la función `banquillo_create_club_team` comprueba el total de equipos no archivados y usa un bloqueo asesor transaccional por club antes de crear. El límite de 12 está implementado en esa ruta; falta probarlo con datos ficticios y concurrencia.
+- **Director deportivo:** existe `banquillo_club_directors`; la función de creación de equipo verifica titularidad o pertenencia a dirección deportiva.
+- **Cobros fuera de alcance:** la definición actual de `banquillo_create_club` sigue ejecutando `banquillo_charge_management('club', ..., 10)`. Esto contradice la decisión de no implementar cobros en Fase 1 y constituye un bloqueo funcional antes de considerar completa la creación de clubes. No se ejecutó la función ni se alteraron saldos. Preparar una propuesta de corrección y rollback, pero no aplicarla sin autorización.
+- **Registro de cambios:** `banquillo_director_events` contiene eventos acotados (por ejemplo, resolución de actas/convocatorias), pero no tiene columnas explícitas de actor, entidad/campo y valor anterior/nuevo. El historial de auditoría acordado sigue incompleto.
+- **Notificaciones:** existen `banquillo_team_messages` y `banquillo_director_events`; el esquema consultado no muestra un identificador de agrupación. La existencia de mensajes/eventos no demuestra que la agrupación y el flujo de lectura estén terminados en la interfaz.
+- **Vinculación del Prebenjamín existente:** hay un club y un equipo en el esquema, pero esta consulta agregada no demuestra que sean el club/equipo correctos ni que el contenido histórico esté vinculado íntegramente. Requiere comprobación controlada de relaciones y continuidad, sin exponer datos personales ni modificar registros.
+
+### 17.4 Seguridad y rendimiento — asesores actuales
+- 43 funciones `SECURITY DEFINER` accesibles por `authenticated` generan avisos WARNING. El resultado actual no incluye avisos equivalentes para ejecución por `anon`; esto no sustituye la revisión individual de autorización dentro de cada función.
+- Protección de contraseñas filtradas desactivada: WARNING.
+- Seis tablas con RLS habilitado y sin políticas: `banquillo_club_codes`, `banquillo_management_charges`, `banquillo_management_wallet`, `banquillo_team_codes`, `join_attempts` y `seasons_meta`. Es un aviso de configuración que debe interpretarse junto con los privilegios efectivos y las RPC; no demuestra por sí solo exposición pública.
+- Ocho claves foráneas sin índice de cobertura, una tabla sin clave primaria (`join_attempts`) y un índice no usado. Son avisos de rendimiento/mantenimiento, no incidentes de disponibilidad demostrados.
+- Los chequeos de seguridad, rendimiento y salud devolvieron estado completo; no se recibió un hallazgo crítico en el resultado consultado.
+
+### 17.5 Analista Banquillo
+- Repositorio: sin cambios de código posteriores a `0a8231a`; último commit posterior observado de documentación: `9494ac2`.
+- Web oficial `https://banquilloentrenador.vercel.app/`: intento de apertura no accesible desde la herramienta. Estado **no verificado**; no se declara caída ni funcionamiento.
+- Supabase: estado de proyecto `ACTIVE_HEALTHY` medido en la consulta.
+- Despliegues, errores de runtime, tráfico, usuarios activos, uptime y métricas de rendimiento: no disponibles en las conexiones consultadas.
+- Comparación con el 11-12-2026: no hay nuevo commit de código ni migración; sí hay cambios en los recuentos agregados de tablas/documentos. No se puede atribuir esa variación a actividad de usuarios sin analítica autorizada.
+- Incidencias abiertas prioritarias: cargo de 10 Silbatos al crear club; auditoría anterior/nuevo incompleta; agrupación de notificaciones no acreditada; enlace histórico del Prebenjamín pendiente de validar; avisos de seguridad/rendimiento indicados arriba.
+
+### 17.6 Trabajo realizado y siguientes pasos
+- Trabajo realizado: lectura previa de la hoja de ruta, consulta de commits, inventario de tablas y migraciones, asesores Supabase y lectura de definiciones/constraints de creación de clubes y equipos. Solo lecturas; no se alteraron código, datos, migraciones, permisos, políticas ni configuración de producción.
+- Siguientes pasos recomendados:
+  1. Diseñar y revisar una corrección para eliminar el cargo de Silbatos de la creación de club, manteniendo fuera de alcance cualquier cobro/suscripción.
+  2. Diseñar la auditoría genérica con actor, fecha, entidad, campo, valor anterior y valor nuevo.
+  3. Definir agrupación de notificaciones y estados de lectura en esquema e interfaz.
+  4. Preparar pruebas ficticias del límite de 12 equipos y de roles/aislamiento entre clubes.
+  5. Verificar la vinculación del equipo Prebenjamín mediante relaciones y recuentos no identificativos, preservando todos los documentos históricos.
+  6. Revisar individualmente las 43 funciones privilegiadas y resolver los avisos con mínimo privilegio, copia de seguridad y plan de rollback.
+- Se mantienen fuera de Fase 1 los cobros/suscripciones. Siguen en fases posteriores los avisos de IA, la identidad/historial transversal de jugadores y deshacer cambios.
