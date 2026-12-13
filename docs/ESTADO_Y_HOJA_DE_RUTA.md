@@ -805,3 +805,55 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
   5. Verificar la vinculación del equipo Prebenjamín mediante relaciones y recuentos no identificativos, preservando todos los documentos históricos.
   6. Revisar individualmente las 43 funciones privilegiadas y resolver los avisos con mínimo privilegio, copia de seguridad y plan de rollback.
 - Se mantienen fuera de Fase 1 los cobros/suscripciones. Siguen en fases posteriores los avisos de IA, la identidad/historial transversal de jugadores y deshacer cambios.
+
+
+## 18. Informe semanal — 13 de diciembre de 2026
+
+### 18.1 Resumen ejecutivo (periodo 7–13 de diciembre)
+- La principal evolución confirmada del periodo fue la sincronización de la interfaz existente con `main` mediante el commit `0a8231a1707e83552e15764b40fe21a98bc14980` (11-12-2026). El commit documenta que incorporó 61 archivos servidos por la versión publicada y que no cambió Supabase ni producción. No se debe interpretar la sincronización Git como un despliegue nuevo.
+- Después se incorporaron revisiones documentales: `9494ac2d910f210cfe1135ddf4330b0f52db0433` (11-12) y `41c3b26bc09a91cdbb6db0131db45552df1ee2d4` (12-12).
+- En la consulta de commits más reciente del 13-12 no aparecen commits posteriores a `41c3b26`. Por tanto, hoy no se acredita nuevo cambio de código, migración ni despliegue.
+- Supabase se encuentra `ACTIVE_HEALTHY`, PostgreSQL 17.11, región `eu-central-1`. El inventario confirma 19 tablas públicas con RLS habilitado y 30 migraciones; la última sigue siendo `20261122114719_privilegios_cliente_candidata`.
+
+### 18.2 Cambios confirmados y comparación semanal
+- Código: el commit `0a8231a` sincronizó recursos HTML/CSS/JS, portada, selector de clubes, estilos de accesibilidad, navegación lateral y PWA. No se dispone de una prueba de navegador que certifique todas las pantallas ni de confirmación de que el SHA esté desplegado actualmente.
+- Documentación: los commits `9494ac2` y `41c3b26` añadieron revisiones del 11 y 12 de diciembre. La lectura actual de este archivo confirma que ambas secciones permanecen en `main`.
+- Base de datos: no hay migraciones nuevas en el periodo cubierto por las evidencias disponibles. No se ejecutaron migraciones ni escrituras SQL.
+- Comparación con el periodo anterior: se pasó de una hoja de ruta que describía la sincronización pendiente a una rama `main` que ya contiene los archivos de interfaz que el commit declara sincronizados. La Fase 1 de backend ya contaba con tablas y RPC antes de esta semana; no hay evidencia de que sus pendientes funcionales se hayan resuelto durante estos siete días.
+
+### 18.3 Seguridad y riesgos pendientes
+- El asesor Supabase consultado el 13-12 mantiene WARNING por protección de contraseñas filtradas desactivada y 43 funciones `SECURITY DEFINER` ejecutables por `authenticated`. La advertencia exige revisión función por función; no demuestra por sí sola una explotación ni justifica revocar permisos masivamente.
+- Persisten seis tablas con RLS activo sin políticas: `banquillo_club_codes`, `banquillo_management_charges`, `banquillo_management_wallet`, `banquillo_team_codes`, `join_attempts` y `seasons_meta`. Debe verificarse el acceso efectivo combinado con privilegios/RPC antes de clasificarlo como exposición.
+- Avisos INFO previos: ocho claves foráneas sin índice de cobertura, una tabla sin clave primaria (`join_attempts`) y un índice no usado. No se han aplicado correcciones.
+- Sigue pendiente evaluar y activar la protección de contraseñas filtradas tras revisar impacto y configuración de Auth.
+
+### 18.4 Estado funcional de Fase 1 e incidencias
+- Clubes/equipos/directores: existen tablas y funciones base. El límite de 12 equipos está implementado en la ruta de creación revisada, con bloqueo asesor transaccional por club; falta prueba controlada de concurrencia y permisos.
+- Cobros: la definición revisada de `banquillo_create_club` aún llama a `banquillo_charge_management('club', ..., 10)`. Es incompatible con el alcance aprobado sin cobros/suscripciones. No se ejecutó ni se modificó.
+- Auditoría: `banquillo_director_events` no contiene todavía campos genéricos explícitos para actor, campo, valor anterior y valor nuevo.
+- Notificaciones agrupadas: existen tablas de mensajes/eventos, pero no se ha demostrado el agrupamiento completo ni su comportamiento de lectura en UI.
+- Prebenjamín existente: el inventario agregado no acredita la identidad del equipo ni la continuidad de sus relaciones/documentos; requiere validación no identificativa y de solo lectura antes de cualquier vinculación.
+
+### 18.5 Analista Banquillo
+- Repositorio: último commit observado `41c3b26` (documentación, 12-12); último cambio de código observado `0a8231a` (11-12). Sin commits nuevos el 13-12.
+- Supabase: `ACTIVE_HEALTHY` medido en la consulta del 13-12.
+- URL oficial `https://banquilloentrenador.vercel.app/`: apertura no accesible desde la herramienta. Estado **no verificado**; no se declara caída ni funcionamiento.
+- Vercel/despliegues actuales, errores de runtime, uptime, tráfico, usuarios activos y rendimiento: no disponibles en las conexiones consultadas. No se estiman cifras.
+- Comparación frente a la semana previa: hay evidencia de sincronización de interfaz en GitHub y dos actualizaciones documentales; no hay evidencia de nuevas migraciones ni de cambios en producción. No hay analítica autorizada disponible para comparar actividad agregada.
+
+### 18.6 Prioridades de la próxima semana
+1. Preparar propuesta revisable para retirar el cargo de 10 Silbatos de la creación de clubes, con pruebas aisladas y plan de rollback; no aplicarla a producción sin autorización.
+2. Diseñar auditoría genérica con actor, fecha, entidad, campo, valor anterior y nuevo.
+3. Especificar y probar agrupación de notificaciones y estados de lectura.
+4. Preparar pruebas con datos ficticios para límite de 12 equipos, concurrencia, roles y aislamiento entre clubes.
+5. Validar por relaciones y recuentos no identificativos la continuidad del Prebenjamín existente, sin modificar datos.
+6. Revisar individualmente las 43 funciones privilegiadas y las seis tablas sin políticas, sin revocaciones masivas.
+7. Conseguir evidencia de despliegue y pruebas reales de navegador para escritorio y móvil; mantener disponibilidad como no verificada hasta entonces.
+8. Evaluar restauración de copia de seguridad antes de cualquier cambio de esquema o permisos.
+
+### 18.7 Alcance, pruebas y límites de esta revisión
+- Fuentes consultadas: hoja de ruta en `main`, búsqueda de commits, estado del proyecto Supabase, inventario detallado de tablas, registro de migraciones y asesor de incidencias de seguridad/rendimiento/salud.
+- Pruebas realizadas: consultas de solo lectura a GitHub y Supabase. No se realizaron pruebas funcionales de interfaz, pruebas de concurrencia, restauración de backup ni pruebas con usuarios.
+- No se modificaron código, datos reales, migraciones, permisos, políticas ni configuración de producción durante este informe.
+- No se consultaron nombres, correos ni contenido de documentos de menores.
+- Quedan fuera de Fase 1 cobros/suscripciones. Se conservan para fases posteriores los avisos de IA, la identidad/historial transversal de jugadores y deshacer cambios.
