@@ -1,7 +1,7 @@
 # Banquillo — Documento maestro de proyecto
 
 > Documento vivo de continuidad. Se actualizará al cerrar cada bloque de análisis, implementación y pruebas.
-> Última actualización: 12 de noviembre de 2026.
+> Última actualización: 14 de diciembre de 2026.
 > Estado: Fase 1 parcialmente implementada en main y Supabase; auditoría y validación pendientes.
 
 ## 1. Propósito y visión
@@ -45,7 +45,7 @@ Orden acordado después de Fase 1:
 
 - Repositorio: https://github.com/carlosbieravazquez-prog/Banquillo
 - Rama principal observada: `main`.
-- Web publicada indicada por el usuario: https://carlosbieravazquez-prog.github.io/Banquillo/
+- Web oficial confirmada por el usuario: https://banquilloentrenador.vercel.app/ (no confundir con dominios antiguos).
 - Ruta compartida para comprobación: `/#partido-2`.
 - Backend: Supabase, proyecto `dsewztxveqgwhyuyyyoq`, región `eu-central-1` (Frankfurt), PostgreSQL 17.
 - URL: `https://dsewztxveqgwhyuyyyoq.supabase.co`.
@@ -857,3 +857,44 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
 - No se modificaron código, datos reales, migraciones, permisos, políticas ni configuración de producción durante este informe.
 - No se consultaron nombres, correos ni contenido de documentos de menores.
 - Quedan fuera de Fase 1 cobros/suscripciones. Se conservan para fases posteriores los avisos de IA, la identidad/historial transversal de jugadores y deshacer cambios.
+
+
+## 19. Revisión diaria — 14 de diciembre de 2026
+
+### 19.1 GitHub y cambios
+- Rama revisada: `main`.
+- Último commit observado: `1c27183180016f4b150464ab2564ae6954721817` (`docs: informe semanal Banquillo 2026-12-13`, 13-12-2026).
+- Último cambio de código observado: `0a8231a1707e83552e15764b40fe21a98bc14980` (11-12-2026). No aparecen commits posteriores de código en la consulta de commits.
+- No se detectaron cambios nuevos de código en esta revisión. La actividad reciente posterior al cambio de interfaz ha sido documental.
+- El documento maestro se leyó antes de trabajar. Se corrigió su URL oficial para reflejar la dirección confirmada por el usuario.
+
+### 19.2 Supabase — estado e inventario de solo lectura
+- Proyecto `dsewztxveqgwhyuyyyoq`: `ACTIVE_HEALTHY`; PostgreSQL 17.11.0.018; región `eu-central-1`.
+- Inventario: 19 tablas públicas, todas con RLS habilitado. Tablas de Fase 1 presentes: clubes, directores, equipos, códigos de club/equipo, staff, temporadas de club, configuración, wallet/cargos de gestión, mensajes, eventos de dirección, miembros de equipo y reservas de partidos.
+- Migraciones registradas: 30. Última: `20261122114719_privilegios_cliente_candidata`. No se detectaron migraciones nuevas.
+- Recuentos agregados consultados: 1 club, 1 equipo, 1 temporada de club, 1 miembro de staff, 0 directores adicionales, 0 miembros en `banquillo_team_members`, 55 documentos, 4 perfiles, 2 temporadas y 11 intentos de unión. Son recuentos, no validan por sí solos la identidad ni continuidad del Prebenjamín. No se consultaron nombres, correos ni contenido de documentos de menores.
+- No se ejecutaron escrituras SQL ni pruebas que alteren datos.
+
+### 19.3 Asesores de seguridad, rendimiento y salud
+- Seguridad: 6 tablas con RLS sin políticas (`banquillo_club_codes`, `banquillo_management_charges`, `banquillo_management_wallet`, `banquillo_team_codes`, `join_attempts`, `seasons_meta`); 43 funciones `SECURITY DEFINER` ejecutables por `authenticated`; protección de contraseñas filtradas desactivada.
+- Rendimiento: 8 claves foráneas sin índice de cobertura; `join_attempts` sin clave primaria; índice `seasons_meta_owner_id_idx` sin uso observado.
+- Salud: el asesor no devolvió hallazgos.
+- Los avisos requieren revisión individual. No prueban por sí solos explotación ni justifican revocaciones masivas.
+
+### 19.4 Verificación de bloqueo de cobros
+- Se leyó la definición SQL de `public.banquillo_create_club(text,text)` en modo de solo lectura.
+- La función sigue llamando a `public.banquillo_charge_management('club', v_id::text, 10)`. Se confirma que el cargo de 10 Silbatos continúa presente y contradice el alcance sin cobros de Fase 1.
+- No se ejecutó la función, no se modificaron saldos y no se aplicó corrección.
+
+### 19.5 Analista Banquillo
+- URL oficial: `https://banquilloentrenador.vercel.app/`. La apertura desde la herramienta no fue accesible; disponibilidad **no verificada**. No se declara caída.
+- Supabase: `ACTIVE_HEALTHY` medido en esta revisión.
+- Despliegues, errores de runtime, uptime, tráfico, usuarios activos y rendimiento: no disponibles.
+- Comparación con el 13-12: mismo HEAD de GitHub, mismas 30 migraciones y 19 tablas en el inventario; no hay cambio de código ni de esquema acreditado. Los recuentos agregados consultados coinciden con la fotografía del informe semanal. No hay fuente de analítica autorizada para inferir actividad.
+- Incidencias abiertas: cargo de Silbatos al crear club; auditoría genérica anterior/nuevo no implementada; agrupación completa de notificaciones no acreditada; vinculación histórica del Prebenjamín pendiente de validar; avisos de seguridad y rendimiento pendientes.
+
+### 19.6 Resultado y siguientes pasos
+- Trabajo realizado: lectura de hoja de ruta, consulta de commits, inventario de tablas, migraciones y asesores; lectura de la definición de creación de clubes. Solo consultas de lectura.
+- No hubo cambios de código ni de base de datos. No se ejecutaron migraciones ni se modificaron permisos, políticas, configuración de Auth o datos reales.
+- Prioridades: (1) preparar propuesta y rollback para retirar el cargo de Silbatos; (2) diseñar auditoría con actor/campo/valor anterior/nuevo; (3) especificar agrupación de notificaciones; (4) probar límite de 12 y aislamiento con datos ficticios; (5) validar continuidad del Prebenjamín sin modificar datos; (6) revisar individualmente las 43 funciones y las seis tablas sin políticas.
+- Se mantienen fuera de Fase 1 cobros/suscripciones. Siguen en fases posteriores los avisos de IA, la identidad/historial transversal de jugadores y deshacer cambios.
