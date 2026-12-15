@@ -898,3 +898,51 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
 - No hubo cambios de código ni de base de datos. No se ejecutaron migraciones ni se modificaron permisos, políticas, configuración de Auth o datos reales.
 - Prioridades: (1) preparar propuesta y rollback para retirar el cargo de Silbatos; (2) diseñar auditoría con actor/campo/valor anterior/nuevo; (3) especificar agrupación de notificaciones; (4) probar límite de 12 y aislamiento con datos ficticios; (5) validar continuidad del Prebenjamín sin modificar datos; (6) revisar individualmente las 43 funciones y las seis tablas sin políticas.
 - Se mantienen fuera de Fase 1 cobros/suscripciones. Siguen en fases posteriores los avisos de IA, la identidad/historial transversal de jugadores y deshacer cambios.
+
+
+## 20. Revisión diaria — 15 de diciembre de 2026
+
+### 20.1 GitHub y cambios recientes
+- Rama revisada: `main`. La lectura previa de este documento se realizó antes de las demás comprobaciones.
+- HEAD observado: `beb63b6df1bfaf5f957ab5e70434cb3a761ab480` (documentación, 14-12-2026).
+- Últimos commits observados: `beb63b6` (14-12, documentación), `1c27183` (13-12, informe semanal), `41c3b26` (12-12, documentación), `9494ac2` (11-12, documentación) y `0a8231a` (11-12, sincronización de interfaz).
+- Último cambio de código observado: `0a8231a1707e83552e15764b40fe21a98bc14980`. No hay commits posteriores de código en los seis commits más recientes consultados. No se modificó código hoy.
+- Se detectó una contradicción histórica dentro de este documento: sus apartados iniciales y varias revisiones de noviembre describen el estado anterior a las migraciones de Fase 1. Esos textos son fotografías históricas, no el inventario actual. Los apartados 17–20 contienen el estado posterior y deben prevalecer para decisiones actuales.
+
+### 20.2 Supabase — inventario actualizado de solo lectura
+- Proyecto `dsewztxveqgwhyuyyyoq`: `ACTIVE_HEALTHY`; PostgreSQL 17.11.0.018; región `eu-central-1`.
+- Inventario actual: 19 tablas en `public`, todas con RLS habilitado. Se mantienen las 19 tablas identificadas en el apartado 17.2.
+- Recuentos agregados actuales devueltos por el inventario: `profiles` 5, `seasons_meta` 2, `season_members` 2, `docs` 55, `join_attempts` 11, `banquillo_clubs` 1, `banquillo_club_directors` 0, `banquillo_teams` 1, `banquillo_club_codes` 0, `banquillo_team_staff` 1, `banquillo_club_seasons` 1, `banquillo_team_codes` 0, `banquillo_club_settings` 0, `banquillo_management_wallet` 1, `banquillo_management_charges` 1, `banquillo_team_messages` 0, `banquillo_director_events` 0, `banquillo_team_members` 0 y `banquillo_match_schedules` 0.
+- Estos recuentos se registran únicamente como datos agregados; no se consultaron nombres, correos ni contenido de documentos de menores. Los recuentos no demuestran por sí solos que el equipo existente esté vinculado correctamente.
+- Migraciones: 30 registradas. La última sigue siendo `20261122114719_privilegios_cliente_candidata`. No se detectaron migraciones nuevas.
+- No se ejecutaron consultas de escritura, funciones RPC, migraciones ni pruebas que alteren datos.
+
+### 20.3 Asesores de seguridad, rendimiento y salud
+- Chequeos de seguridad, rendimiento y salud: los tres grupos devolvieron estado `complete`.
+- Seguridad: WARNING por 43 funciones `SECURITY DEFINER` ejecutables por `authenticated`; WARNING por protección de contraseñas filtradas desactivada. INFO por seis tablas con RLS sin políticas: `banquillo_club_codes`, `banquillo_management_charges`, `banquillo_management_wallet`, `banquillo_team_codes`, `join_attempts` y `seasons_meta`.
+- Rendimiento/mantenimiento: INFO por ocho claves foráneas sin índice de cobertura; `join_attempts` sin clave primaria; e índice `seasons_meta_owner_id_idx` sin uso observado.
+- No se recibió hallazgo crítico en el resultado consultado. Los avisos requieren revisar privilegios efectivos y cuerpos de funciones; no prueban por sí solos exposición explotable ni justifican revocaciones masivas.
+- No se modificaron RLS, ACL, funciones, Auth ni configuración de producción.
+
+### 20.4 Vercel y disponibilidad pública — distinción de proyectos
+- La búsqueda de proyectos Vercel filtrada por el repositorio GitHub no encontró un proyecto enlazado con coincidencia directa.
+- El contexto de Vercel sí muestra un proyecto llamado `banquillo-admin-privado` enlazado al repositorio `carlosbieravazquez-prog/Banquillo`. Se observaron tres despliegues de producción en estado `READY`, creados el 2-12-2026. El dominio asociado que devolvió Vercel es `banquillo-admin-privado.vercel.app`.
+- Ese proyecto/dominio no coincide con la URL oficial confirmada por el usuario y no se debe presentar como prueba de despliegue de la web pública oficial.
+- Se intentó abrir `https://banquilloentrenador.vercel.app/` mediante la herramienta web; la herramienta devolvió que la URL no es accesible en esta sesión. Estado de disponibilidad: **no verificado**. No se declara caída ni funcionamiento.
+- No se obtuvieron métricas verificables de tráfico, usuarios activos, uptime, errores de runtime ni rendimiento.
+
+### 20.5 Estado de Fase 1 e incidencias
+- Clubes/equipos/directores: las tablas y funciones base existen.
+- Límite de 12 equipos: la comprobación de implementación descrita en el apartado 17.3 sigue pendiente de prueba ficticia de concurrencia y permisos; hoy no se ejecutó esa prueba.
+- Cobros: sigue pendiente corregir la llamada de cargo de 10 Silbatos dentro de `banquillo_create_club`. No se ejecutó ni se alteró saldo alguno.
+- Auditoría: falta el registro genérico con actor, fecha, entidad/campo y valor anterior/nuevo.
+- Notificaciones agrupadas: las tablas de mensajes/eventos existen, pero no se ha acreditado la agrupación completa ni su comportamiento de lectura en interfaz.
+- Prebenjamín existente: la vinculación y continuidad histórica siguen sin verificarse mediante una comprobación controlada no identificativa.
+- Comparación con el 14-12: mismo último commit de código, mismas 19 tablas y 30 migraciones; no hay cambio de código ni de esquema acreditado. Los recuentos de algunas tablas difieren de la fotografía anterior; no se atribuye esa variación a actividad concreta sin una fuente de analítica o trazabilidad autorizada.
+
+### 20.6 Trabajo realizado, pruebas y siguientes pasos
+- Fuentes consultadas: hoja de ruta en `main` (antes de trabajar), seis commits recientes, estado Supabase, inventario de tablas, migraciones, asesores Supabase, contexto de Git/Vercel, despliegues y dominios del proyecto Vercel relacionado, y comprobación de acceso a la URL oficial.
+- Pruebas realizadas: consultas de solo lectura. No se realizaron pruebas de navegador funcionales, concurrencia, roles, restauración de backup ni analítica.
+- No hubo cambios de código ni de base de datos. No se ejecutaron migraciones ni se alteraron datos reales, permisos, políticas o configuración de producción.
+- Prioridades: (1) preparar propuesta y rollback para eliminar el cargo de Silbatos; (2) diseñar auditoría con valor anterior/nuevo; (3) especificar notificaciones agrupadas; (4) preparar pruebas ficticias del límite de 12 y aislamiento; (5) validar continuidad del Prebenjamín con recuentos y relaciones no identificativas; (6) revisar individualmente las 43 funciones y las seis tablas sin políticas; (7) aclarar la relación entre el proyecto Vercel privado y el dominio oficial sin asumir que son el mismo despliegue.
+- Permanecen fuera de Fase 1 los cobros/suscripciones. Siguen en fases posteriores los avisos de IA, la identidad/historial transversal de jugadores y deshacer cambios.
