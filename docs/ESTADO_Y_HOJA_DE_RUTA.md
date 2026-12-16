@@ -946,3 +946,49 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
 - No hubo cambios de código ni de base de datos. No se ejecutaron migraciones ni se alteraron datos reales, permisos, políticas o configuración de producción.
 - Prioridades: (1) preparar propuesta y rollback para eliminar el cargo de Silbatos; (2) diseñar auditoría con valor anterior/nuevo; (3) especificar notificaciones agrupadas; (4) preparar pruebas ficticias del límite de 12 y aislamiento; (5) validar continuidad del Prebenjamín con recuentos y relaciones no identificativas; (6) revisar individualmente las 43 funciones y las seis tablas sin políticas; (7) aclarar la relación entre el proyecto Vercel privado y el dominio oficial sin asumir que son el mismo despliegue.
 - Permanecen fuera de Fase 1 los cobros/suscripciones. Siguen en fases posteriores los avisos de IA, la identidad/historial transversal de jugadores y deshacer cambios.
+
+
+
+## 21. Revisión diaria — 16 de diciembre de 2026
+
+### 21.1 GitHub y cambios recientes
+- Documento consultado primero desde `main`; HEAD actual al iniciar la revisión: `b0b796aca4f9cd6e56d92e13476daceccb0bc050` (15-12-2026).
+- Los ocho commits más recientes consultados terminan en `b0b796a`, seguido de `beb63b6`, `1c27183`, `41c3b26`, `9494ac2` y `0a8231a`. Los cambios recientes observados son documentales; el último cambio de código identificable sigue siendo `0a8231a` (11-12-2026).
+- No se detectaron commits de código nuevos desde la revisión anterior.
+
+### 21.2 Supabase — comprobaciones actuales de solo lectura
+- Proyecto `dsewztxveqgwhyuyyyoq`: `ACTIVE_HEALTHY`; PostgreSQL 17.11.0.018; región `eu-central-1`.
+- Consulta directa a catálogos: 19 tablas en `public`, las 19 con RLS habilitado.
+- Consulta directa de `pg_policies`: 13 tablas tienen políticas (25 políticas en total); seis tablas no tienen ninguna: `banquillo_club_codes`, `banquillo_management_charges`, `banquillo_management_wallet`, `banquillo_team_codes`, `join_attempts` y `seasons_meta`. RLS habilitado sin política implica denegación por defecto a través de RLS para roles ordinarios, pero debe comprobarse si hay acceso mediante funciones privilegiadas u otros roles; no se debe interpretar como exposición pública.
+- Migraciones: 30 registradas; última `20261122114719_privilegios_cliente_candidata`. Sin migraciones nuevas.
+- Inventario detallado confirma que `join_attempts` no tiene clave primaria.
+- Asesores: chequeos security/performance/health completados. Seguridad: 43 funciones `SECURITY DEFINER` ejecutables por `authenticated` (WARNING) y protección de contraseñas filtradas desactivada (WARNING). Rendimiento: ocho claves foráneas sin índice de cobertura, una tabla sin PK y un índice sin uso observado. No se reportó severidad critical en los resultados consultados.
+- No se ejecutaron escrituras SQL, RPC ni migraciones.
+
+### 21.3 Confirmación del bloqueo de cobros
+- Lectura de solo lectura de `pg_get_functiondef` confirma que `public.banquillo_create_club(p_name text, p_season text)` sigue siendo `SECURITY DEFINER` y llama a `public.banquillo_charge_management('club', v_id::text, 10)`.
+- El cargo de 10 Silbatos continúa presente y contradice el alcance sin cobros de Fase 1. No se invocó la función ni se alteraron saldos.
+- La función también aplica comprobaciones de autenticación, nombre/temporada y bloqueo transaccional por usuario; estas observaciones no sustituyen una auditoría completa de su lógica ni una prueba del límite de 12 equipos.
+
+### 21.4 Analista Banquillo
+- URL oficial confirmada: `https://banquilloentrenador.vercel.app/`. La apertura web de hoy no fue accesible en esta sesión; disponibilidad **no verificada**, sin declarar caída.
+- Estado Supabase: `ACTIVE_HEALTHY` medido hoy.
+- Despliegues oficiales, errores de runtime, uptime, tráfico, usuarios activos y rendimiento: no disponibles en esta revisión.
+- No hay cambios nuevos de código ni migraciones que comparar con el 15-12. No se dispone de analítica autorizada para comparar actividad agregada.
+- El dominio antiguo `banquillo.vercel.app` no se considera oficial.
+
+### 21.5 Fase 1 — incidencias y prioridades
+- Estructura de clubes/equipos/directores presente en las tablas y funciones existentes.
+- Límite de 12 equipos: continúa pendiente una prueba aislada de concurrencia y autorización; no se afirma validación funcional completa.
+- Cargo de 10 Silbatos: confirmado en la definición SQL, pendiente de propuesta de corrección y plan de rollback.
+- Auditoría genérica con actor/campo/valor anterior/nuevo: pendiente.
+- Notificaciones agrupadas: infraestructura parcial; agrupación completa no acreditada.
+- Vinculación del Prebenjamín existente: pendiente de validar con relaciones y recuentos no identificativos.
+- Seguridad: revisar individualmente las 43 funciones privilegiadas y las seis tablas sin políticas. No realizar revocaciones o cambios RLS masivos.
+- Prioridades siguientes: (1) preparar corrección documental/técnica del cargo y rollback sin desplegar; (2) especificar registro de cambios; (3) especificar agrupación de notificaciones; (4) preparar pruebas ficticias del límite de 12 y aislamiento; (5) validar la vinculación existente sin leer datos personales; (6) revisar funciones y privilegios una por una.
+
+### 21.6 Trabajo, pruebas y límites
+- Fuentes consultadas: hoja de ruta de `main` antes de trabajar, ocho commits recientes, estado Supabase, inventario detallado de tablas, migraciones, asesores, catálogos PostgreSQL de tablas/RLS/políticas y definición SQL de `banquillo_create_club`.
+- Pruebas realizadas: consultas de solo lectura. No se realizaron pruebas de interfaz, concurrencia, roles, restauración de backup ni analítica.
+- No hubo cambios de código ni de base de datos. No se modificaron datos reales, migraciones, permisos, políticas, Auth ni configuración de producción.
+- Los cobros/suscripciones permanecen fuera de Fase 1. Los avisos de IA, identidad/historial transversal de jugadores y deshacer cambios permanecen en fases posteriores.
