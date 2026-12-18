@@ -1030,3 +1030,39 @@ Se mantienen para fases posteriores los avisos IA, identidad e historial de juga
 - Resultado: sin cambios de código ni de base de datos. La única modificación de esta revisión es este registro documental.
 - Prioridades: (1) diseñar propuesta y rollback para eliminar el cargo de Silbatos sin ejecutar cambios; (2) auditar una a una las funciones SECURITY DEFINER, distinguiendo las 43 ejecutables por authenticated del total de 64; (3) revisar privilegios y uso previsto de las seis tablas RLS sin políticas; (4) especificar auditoría con valor anterior/nuevo; (5) definir agrupación y lectura de notificaciones; (6) preparar pruebas ficticias del límite de 12 y aislamiento; (7) validar la relación del Prebenjamín existente con consultas no identificativas y copia verificable previa a cualquier cambio.
 - No se modificaron datos reales, código, permisos, políticas, migraciones ni configuración de producción.
+
+## 23. Revisión diaria — 18 de diciembre de 2026
+
+### 23.1 GitHub y cambios
+- Se leyó este documento desde `main` antes de iniciar las comprobaciones. HEAD inicial: `446777295954bbc188cef76d10e44910bbd585d7` (registro documental del 17-12-2026).
+- El historial reciente confirma que el commit más reciente antes de esta revisión es `4467772`; el anterior es `f38cd33`. Los cambios entre ambos corresponden al registro documental diario. No se identificaron cambios de código nuevos.
+- No se ejecutó CI ni pruebas funcionales en esta revisión.
+
+### 23.2 Supabase — datos medidos en modo de solo lectura
+- Proyecto `dsewztxveqgwhyuyyyoq`: `ACTIVE_HEALTHY`; PostgreSQL 17.11.0.018; región `eu-central-1`.
+- Inventario `public`: 19 tablas, todas con RLS habilitado. Recuentos agregados devueltos: profiles 5; seasons_meta 2; season_members 2; docs 55; join_attempts 11; banquillo_clubs 1; banquillo_club_directors 0; banquillo_teams 1; banquillo_club_codes 0; banquillo_team_staff 1; banquillo_club_seasons 1; banquillo_team_codes 0; banquillo_club_settings 0; banquillo_management_wallet 1; banquillo_management_charges 1; banquillo_team_messages 0; banquillo_director_events 0; banquillo_team_members 0; banquillo_match_schedules 0. Solo se registran agregados; no se consultó contenido de documentos ni información identificativa.
+- Migraciones registradas: 30; última `20261122114719_privilegios_cliente_candidata`. No hay migraciones nuevas respecto a la revisión anterior.
+- Asesor de seguridad: 43 funciones SECURITY DEFINER ejecutables por `authenticated` (WARNING); protección de contraseñas filtradas desactivada (WARNING); seis tablas con RLS sin políticas (INFO): banquillo_club_codes, banquillo_management_charges, banquillo_management_wallet, banquillo_team_codes, join_attempts y seasons_meta.
+- Asesor de rendimiento: ocho claves foráneas sin índice de cobertura (INFO), join_attempts sin clave primaria (INFO) e índice seasons_meta_owner_id_idx sin uso observado (INFO). Asesor de salud: sin hallazgos devueltos.
+- La lectura de solo lectura de la definición de `banquillo_create_club(text,text)` confirma que sigue siendo SECURITY DEFINER, fija `search_path` vacío y conserva la llamada `banquillo_charge_management('club', v_id::text, 10)`. El cargo de 10 Silbatos sigue presente y contradice el alcance sin cobros de Fase 1. No se invocó la función ni se alteraron saldos.
+
+### 23.3 Analista Banquillo
+- URL oficial confirmada: https://banquilloentrenador.vercel.app/. La apertura directa no fue accesible desde la herramienta en esta revisión; disponibilidad: **no verificada**. No se declara caída.
+- No se consultaron hoy métricas de despliegue, runtime, tráfico, usuarios activos, uptime ni rendimiento; se marcan como no disponibles, no como cero.
+- No hay cambios nuevos de código ni migraciones frente al 17-12. No se dispone de fuente de analítica autorizada para comparar actividad agregada.
+- No se considera oficial el dominio antiguo `banquillo.vercel.app`.
+
+### 23.4 Fase 1 — estado y bloqueos
+- La estructura base de clubes, directores, equipos, temporadas, staff, mensajes y eventos existe en Supabase; la existencia de tablas no acredita por sí sola la finalización de los flujos de interfaz o sus pruebas de autorización.
+- Límite inicial de 12 equipos: pendiente de prueba ficticia de concurrencia y permisos.
+- Registro de cambios con valor anterior/nuevo: pendiente de implementar/validar.
+- Notificaciones agrupadas: no se ha acreditado el comportamiento completo de agrupación y lectura.
+- Vinculación del Prebenjamín existente: pendiente de validar mediante relaciones y recuentos no identificativos.
+- Bloqueo de cobros: cargo de 10 Silbatos en creación de club confirmado; pendiente propuesta de corrección, copia verificable y rollback antes de cualquier cambio.
+
+### 23.5 Trabajo realizado y límites
+- Fuentes: documento maestro de main, historial reciente de commits, estado del proyecto Supabase, inventario de tablas, migraciones, asesores de seguridad/rendimiento/salud, definición SQL de la función de creación de clubes y apertura de la URL oficial.
+- Pruebas realizadas: consultas de solo lectura. No se probaron interfaz, navegador real, roles, aislamiento entre clubes, concurrencia, restauración de backup ni analítica.
+- No hubo cambios de código ni de base de datos. No se ejecutaron migraciones, funciones RPC ni escrituras; no se alteraron datos reales, permisos, políticas, Auth o configuración de producción.
+- Prioridades: (1) preparar corrección y rollback del cargo de Silbatos sin desplegar; (2) auditar una por una las 43 funciones SECURITY DEFINER expuestas a authenticated y validar controles de autorización; (3) revisar privilegios de las seis tablas RLS sin políticas; (4) especificar auditoría con valor anterior/nuevo; (5) definir agrupación/lectura de notificaciones; (6) preparar pruebas ficticias del límite de 12 y aislamiento; (7) validar la vinculación existente del Prebenjamín sin exponer datos personales.
+- Cobros/suscripciones permanecen fuera de Fase 1. Avisos de IA, identidad/historial de jugadores entre categorías y deshacer cambios siguen en fases posteriores.
